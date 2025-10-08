@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Snap — Create Account</title>
+  <style>
+    :root{
+      --bg:#fff8c4; /* soft yellow like Snapchat */
+      --card:#ffffff;
+      --accent:#ffdc00;
+      --muted:#6b6b6b;
+      --danger:#d9534f;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg,var(--bg),#fff);
+      padding:24px;
+    }
+    .card{
+      width:100%;
+      max-width:420px;
+      background:var(--card);
+      border-radius:16px;
+      box-shadow:0 14px 30px rgba(30,30,30,0.08);
+      padding:26px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:8px;
+    }
+    .logo {
+      width:52px;height:52px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+      background:linear-gradient(180deg,#fff,#fffbcc);
+      box-shadow:0 6px 14px rgba(0,0,0,0.06);
+    }
+    h1{
+      margin:0;
+      font-size:20px;
+    }
+    p.lead{margin:6px 0 18px;color:var(--muted);font-size:13px}
+    form{display:grid;gap:12px}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    input, select{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #e6e6e6;
+      border-radius:10px;
+      font-size:14px;
+      outline:none;
+      background:#fff;
+    }
+    input:focus, select:focus{box-shadow:0 6px 18px rgba(0,0,0,0.05);border-color:#e0d100}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .small{font-size:12px;color:var(--muted)}
+    .button{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:10px 14px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      border:0;
+      background:linear-gradient(90deg,var(--accent),#ffd000);
+      box-shadow:0 8px 20px rgba(255,220,0,0.18);
+    }
+    .alt{
+      background:transparent;
+      border:1px solid #eee;
+      font-weight:600;
+    }
+    .errors{color:var(--danger);font-size:13px}
+    .success{
+      padding:10px 12px;border-radius:10px;background:#e9ffe6;color:#1a7a2a;font-weight:600;text-align:center;
+    }
+    .hint{font-size:12px;color:#8a8a8a}
+    footer{margin-top:14px;font-size:12px;color:var(--muted);text-align:center}
+    @media (max-width:420px){
+      .card{padding:18px;border-radius:12px}
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main" aria-labelledby="create-title">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">👻</div>
+      <div>
+        <h1 id="create-title">Create your Snap account</h1>
+        <p class="lead">Fast sign up — start snapping with friends.</p>
+      </div>
+    </div>
+
+    <form id="createForm" novalidate>
+      <div>
+        <label for="fullName">Full name</label>
+        <input id="fullName" name="fullName" type="text" placeholder="e.g. Aisha Khan" required minlength="2" />
+      </div>
+
+      <div>
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" placeholder="choose a username" required pattern="^[a-zA-Z0-9._]{3,16}$" />
+        <div class="hint">3–16 chars. Letters, numbers, dot or underscore allowed.</div>
+      </div>
+
+      <div>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" required />
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="At least 8 characters" required minlength="8" />
+        </div>
+        <div>
+          <label for="birthday">Birthday</label>
+          <input id="birthday" name="birthday" type="date" required />
+        </div>
+      </div>
+
+      <div>
+        <label for="country">Country</label>
+        <select id="country" name="country" required>
+          <option value="">Select country</option>
+          <option>India</option>
+          <option>United States</option>
+          <option>United Kingdom</option>
+          <option>Canada</option>
+          <option>Australia</option>
+        </select>
+      </div>
+
+      <div id="messages" aria-live="polite"></div>
+
+      <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+        <button class="button" type="submit">Create account</button>
+        <button type="button" class="alt" id="demoBtn">Try demo</button>
+      </div>
+    </form>
+
+    <footer>
+      By creating an account you agree to the Terms & Privacy.
+    </footer>
+  </main>
+
+  <script>
+    (function(){
+      const form = document.getElementById('createForm');
+      const messages = document.getElementById('messages');
+      const demoBtn = document.getElementById('demoBtn');
+
+      function showError(text){
+        messages.innerHTML = '<div class="errors">'+text+'</div>';
+      }
+      function showSuccess(text){
+        messages.innerHTML = '<div class="success">'+text+'</div>';
+      }
+
+      // simple client-side validation & mock "account create"
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        messages.innerHTML = '';
+
+        const fullName = form.fullName.value.trim();
+        const username = form.username.value.trim();
+        const email = form.email.value.trim();
+        const password = form.password.value;
+        const birthday = form.birthday.value;
+        const country = form.country.value;
+
+        if(fullName.length < 2) return showError('Please enter your full name.');
+        if(!/^[a-zA-Z0-9._]{3,16}$/.test(username)) return showError('Invalid username — 3–16 letters, numbers, . or _.');
+        if(!/^\S+@\S+\.\S+$/.test(email)) return showError('Please enter a valid email address.');
+        if(password.length < 8) return showError('Password must be at least 8 characters.');
+        if(!birthday) return showError('Please select your birthday.');
+        if(!country) return showError('Please select your country.');
+
+        // mock check: username "taken" simulation
+        const takenUsernames = ['alex','test','admin','user'];
+        if(takenUsernames.includes(username.toLowerCase())) return showError('Username already taken — try another.');
+
+        // all good — simulate account creation
+        showSuccess('Account created! Welcome, ' + (fullName.split(' ')[0] || fullName) + '.');
+        // clear sensitive input but keep visible confirmation
+        form.password.value = '';
+      });
+
+      demoBtn.addEventListener('click', function(){
+        // fill demo values
+        form.fullName.value = 'Demo User';
+        form.username.value = 'demo_user123';
+        form.email.value = 'demo@example.com';
+        form.password.value = 'demopass123';
+        // set birthday to 2000-01-01
+        form.birthday.value = '2000-01-01';
+        form.country.value = 'India';
+        messages.innerHTML = '<div class="hint">Demo values filled — press "Create account" to simulate.</div>';
+      });
+    })();
+  </script>
+</body>
+</html>
